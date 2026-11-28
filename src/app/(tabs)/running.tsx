@@ -64,21 +64,26 @@ export default function RunningPage() {
   }, [params.strava, client]);
   const stravaEnabled = !!connection.data?.connected;
   const healthEnabled = Platform.OS === 'ios' && journal.preferences.appleHealthConnected;
+  const yearStart = `${today().slice(0, 4)}-01-01`;
+  const queryStart = periodStart(period) < yearStart ? periodStart(period) : yearStart;
   const stravaRuns = useQuery({
     queryKey: ['connected-runs', 'strava', period, activity],
-    queryFn: ({ signal }) => getAllStravaRuns(periodStart(period), today(), activity, signal),
+    queryFn: ({ signal }) => getAllStravaRuns(queryStart, today(), activity, signal),
     enabled: stravaEnabled,
     refetchInterval: connection.data?.connected && !connection.data.complete ? 5000 : false,
   });
   const healthRuns = useQuery({
     queryKey: ['apple-health-runs', period],
-    queryFn: () => getAppleHealthRuns(periodStart(period), today()),
+    queryFn: () => getAppleHealthRuns(queryStart, today()),
     enabled: healthEnabled,
   });
   const connected = !!connection.data?.connected || journal.preferences.appleHealthConnected;
-  const items = filterActivities(
+  const allItems = filterActivities(
     mergeConnectedRuns(stravaRuns.data ?? [], healthRuns.data ?? []),
     activity,
+  );
+  const items = allItems.filter(
+    (item) => item.localDate >= periodStart(period) && item.localDate <= today(),
   );
   const loadingRuns =
     (stravaEnabled && stravaRuns.isPending) || (healthEnabled && healthRuns.isPending);
@@ -114,9 +119,10 @@ export default function RunningPage() {
         </Row>
       </Row>
       <ActivityCalendar
-        key={period}
-        dates={items.map((item) => item.localDate)}
-        start={periodStart(period)}
+        dates={allItems
+          .filter((item) => item.localDate >= yearStart && item.localDate <= today())
+          .map((item) => item.localDate)}
+        start={yearStart}
         loading={loadingRuns}
       />
       <Row style={{ alignItems: 'stretch', gap: 14 }}>

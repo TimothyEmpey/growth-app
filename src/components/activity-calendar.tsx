@@ -35,10 +35,8 @@ export function ActivityCalendar({
 }) {
   const C = useColors();
   const [selected, setSelected] = useState<string | null>(null);
-  const end = today();
-  // All-history grids retain every week; horizontal scrolling keeps the card height fixed.
-  const first = start < '1900-01-01' ? ([...dates].sort()[0] ?? end) : start;
-  const weeks = activityWeeks(first, end);
+  const end = `${start.slice(0, 4)}-12-31`;
+  const weeks = activityWeeks(start, end);
   const counts = new Map<string, number>();
   dates.forEach((date) => counts.set(date, (counts.get(date) ?? 0) + 1));
   const shades = [C.elevated, `${C.blue}45`, `${C.blue}80`, `${C.blue}bb`, C.blue];
@@ -49,7 +47,9 @@ export function ActivityCalendar({
   return (
     <Card style={{ height: CARDIO_CARD_HEIGHT, padding: 14, gap: 8 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={{ color: C.text, fontSize: 13, fontWeight: '500' }}>Activity</Text>
+        <Text style={{ color: C.text, fontSize: 13, fontWeight: '500' }}>
+          Activity · {start.slice(0, 4)}
+        </Text>
         <Text numberOfLines={1} style={{ color: C.muted, fontSize: 10, flexShrink: 1 }}>
           {loading
             ? 'Loading…'
@@ -79,9 +79,9 @@ export function ActivityCalendar({
         >
           {weeks.map((week, index) => {
             const date = parseDate(
-              week.find((day) => day.date.endsWith('-01'))?.date ?? week[0].date,
+              week.find((day) => day.inRange && day.date.endsWith('-01'))?.date ?? week[0].date,
             );
-            const monthLabel = index === 0 || week.some((d) => d.date.endsWith('-01'));
+            const monthLabel = index === 0 || week.some((d) => d.inRange && d.date.endsWith('-01'));
             return (
               <View key={week[0].date} style={{ width: pitch }}>
                 <Text style={{ height: 14, width: 36, color: C.muted, fontSize: 8 }}>
@@ -92,7 +92,7 @@ export function ActivityCalendar({
                   return (
                     <Pressable
                       key={day.date}
-                      disabled={!day.inRange || loading}
+                      disabled={!day.inRange || day.date > today() || loading}
                       accessibilityRole="button"
                       accessibilityLabel={`${day.date}: ${count} activities`}
                       onPress={() => setSelected(day.date)}
@@ -102,6 +102,7 @@ export function ActivityCalendar({
                         marginBottom: 3,
                         borderRadius: 2,
                         backgroundColor: day.inRange ? shades[Math.min(4, count)] : 'transparent',
+                        opacity: day.date > today() ? 0.35 : 1,
                         borderWidth: selected === day.date ? 1 : 0,
                         borderColor: C.text,
                       }}

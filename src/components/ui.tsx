@@ -214,7 +214,7 @@ export function SurfaceFade() {
       pointerEvents="none"
       colors={
         scheme === 'dark'
-          ? ['#28404755', '#17232922', '#080c0d00']
+          ? ['#ffffff0d', '#ffffff04', '#ffffff00']
           : [`${C.blue}0b`, `${C.surface}00`]
       }
       start={{ x: 0, y: 0 }}
@@ -294,8 +294,8 @@ export function PeriodControl({
     <Row
       style={{
         backgroundColor: C.elevated,
-        padding: compact ? 3 : 4,
-        borderRadius: 24,
+        padding: 3,
+        borderRadius: 18,
         gap: 2,
         alignSelf: 'flex-start',
         flexWrap: 'wrap',
@@ -306,13 +306,14 @@ export function PeriodControl({
           key={period}
           accessibilityRole="button"
           accessibilityState={{ selected: period === value }}
+          hitSlop={{ top: 7, bottom: 7 }}
           onPress={() => onChange(period)}
           style={{
             paddingHorizontal: compact ? 12 : 15,
-            minHeight: 44,
+            minHeight: 30,
             justifyContent: 'center',
             backgroundColor: period === value ? C.blue : 'transparent',
-            borderRadius: 20,
+            borderRadius: 15,
           }}
         >
           <Text

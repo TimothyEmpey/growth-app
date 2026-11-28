@@ -10,7 +10,7 @@
 }
 html,
 body {
-  background: var(--growth-bg, #101314);
+  background: var(--growth-bg, #0a0a0b);
   font-family: var(--font-display);
 }
 button,
@@ -33,7 +33,7 @@ textarea,
   user-select: text;
 }
 *:focus-visible {
-  outline: 2px solid var(--growth-accent, #a5bfdf);
+  outline: 2px solid var(--growth-accent, #f3f3f3);
   outline-offset: 3px;
 }
 input {
@@ -76,9 +76,9 @@ input {
   height: min(800px, 85dvh);
   min-height: 240px;
   overflow: hidden;
-  border: 1px solid var(--growth-border, #323a3e);
+  border: 1px solid var(--growth-border, #363638);
   border-radius: 24px;
-  background: var(--growth-surface, #1a1e20);
+  background: var(--growth-surface, #141415);
   box-shadow: 0 24px 100px #00000080;
 }
 @media (max-width: 640px) {
