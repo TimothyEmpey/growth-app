@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { router } from 'expo-router';
 import { usePreferences } from '@/hooks/use-preferences';
 import { displayWeight } from '@/domain/account';

@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useJournal, updateJournal } from '@/data/journal-store';
@@ -116,7 +117,7 @@ function RecipesForm() {
             recipes.map((recipe) => {
               const perServing = recipeAsFood(recipe).per100g;
               return (
-                <View key={recipe.id} style={{ borderBottomWidth: 1, borderColor: C.border }}>
+                <View key={recipe.id} style={{ borderBottomWidth: 0.5, borderColor: C.border }}>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => {
@@ -127,7 +128,7 @@ function RecipesForm() {
                   >
                     <Row>
                       <View style={{ flex: 1, gap: 5 }}>
-                        <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>
+                        <Text style={{ color: C.text, fontSize: 16, fontWeight: '500' }}>
                           {recipe.name}
                         </Text>
                         <Body>

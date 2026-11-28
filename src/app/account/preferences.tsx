@@ -1,3 +1,4 @@
+import { hapticFeedback } from '@/services/haptics';
 import { Switch, Text, View } from 'react-native';
 import { Body, Label, Notice, Sheet, useAction } from '@/components/ui';
 import { Choice } from '@/components/settings';
@@ -37,7 +38,10 @@ export default function PreferencesSheet() {
             accessibilityLabel="Growth community foods"
             disabled={action.busy}
             value={preferences.communityFoodsEnabled}
-            onValueChange={(communityFoodsEnabled) => save({ communityFoodsEnabled })}
+            onValueChange={(communityFoodsEnabled) => {
+              hapticFeedback();
+              save({ communityFoodsEnabled });
+            }}
             trackColor={{ false: C.border, true: C.blue }}
             thumbColor="#fff"
           />
@@ -84,7 +88,8 @@ export default function PreferencesSheet() {
         <Label>Open Growth to</Label>
         {(
           [
-            ['/', 'Lifting'],
+            ['/', 'Weight'],
+            ['/maxes', 'Lifting'],
             ['/running', 'Activity'],
             ['/diet', 'Diet'],
             ['/account', 'Account'],

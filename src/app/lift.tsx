@@ -2,7 +2,8 @@ import { usePreferences } from '@/hooks/use-preferences';
 import { displayWeight, weightToPounds } from '@/domain/account';
 import { useColors } from '@/providers/appearance';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { useLocalSearchParams } from 'expo-router';
 import { useJournal, updateJournal } from '@/data/journal-store';
 import {
@@ -77,12 +78,13 @@ function LiftForm() {
         j.exercises = j.exercises.filter((item) => item.id !== id);
         j.lifts = j.lifts.filter((record) => record.exerciseId !== id);
       });
-      dismissSheet();
+      dismissSheet('/maxes');
     });
   const confirmExerciseDeletion = () => {
     const message = 'This removes the exercise and all of its saved max history.';
     if (process.env.EXPO_OS === 'web') {
-      if (globalThis.confirm(`${message}\n\nDelete ${exercise?.name ?? 'exercise'}?`)) deleteExercise();
+      if (globalThis.confirm(`${message}\n\nDelete ${exercise?.name ?? 'exercise'}?`))
+        deleteExercise();
       return;
     }
     Alert.alert(`Delete ${exercise?.name ?? 'exercise'}?`, message, [
@@ -128,7 +130,7 @@ function LiftForm() {
                   else j.exercises.push({ id: newId(), name: name.trim(), repFilter: 1 });
                 });
                 if (id) setRenaming(false);
-                else dismissSheet();
+                else dismissSheet('/maxes');
               })
             }
           >
@@ -161,7 +163,7 @@ function LiftForm() {
                 }}
               />
             </Row>
-            <Text style={{ color: C.text, fontSize: 44, fontWeight: '600' }}>
+            <Text style={{ color: C.text, fontSize: 44, fontWeight: '500' }}>
               {records[0] ? displayWeight(records[0].pounds, units) : '—'}
               <Text style={{ color: C.muted, fontSize: 18 }}> {unit}</Text>
             </Text>
@@ -294,11 +296,11 @@ function LiftForm() {
                       setDate(record.date);
                       setReps(liftReps(record));
                     }}
-                    style={{ paddingVertical: 16, borderBottomWidth: 1, borderColor: C.border }}
+                    style={{ paddingVertical: 16, borderBottomWidth: 0.5, borderColor: C.border }}
                   >
                     <Row>
                       <View style={{ flex: 1, gap: 6 }}>
-                        <Text style={{ color: C.text, fontSize: 18, fontWeight: '600' }}>
+                        <Text style={{ color: C.text, fontSize: 18, fontWeight: '500' }}>
                           {displayWeight(record.pounds, units)} {unit}{' '}
                           <Text style={{ fontSize: 12, color: C.blue }}>
                             {index === 0 ? 'CURRENT' : ''}

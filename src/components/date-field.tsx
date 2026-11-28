@@ -1,6 +1,7 @@
 import { useAppearance, useColors } from '@/providers/appearance';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { formatDate, parseDate, today } from '@/domain/journal';
 import { Icon, Row } from './ui';
@@ -28,7 +29,7 @@ export function DateField({
           padding: 14,
           backgroundColor: C.bg,
           borderRadius: 12,
-          borderWidth: 1,
+          borderWidth: 0.5,
           borderColor: C.border,
         }}
       >

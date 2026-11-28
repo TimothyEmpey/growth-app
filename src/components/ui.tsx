@@ -1,11 +1,13 @@
-import { useColors } from '@/providers/appearance';
+import { LinearGradient } from 'expo-linear-gradient';
+import { design } from './design';
+import { hapticFeedback } from '@/services/haptics';
+import { useAppearance, useColors } from '@/providers/appearance';
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import {
   ActivityIndicator,
   Linking,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -14,6 +16,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -138,8 +141,8 @@ export function Label({ children, color }: { children: ReactNode; color?: string
       style={{
         color,
         fontSize: 12,
-        letterSpacing: 1.5,
-        fontWeight: '600',
+        letterSpacing: 1,
+        fontWeight: '500',
         textTransform: 'uppercase',
       }}
     >
@@ -170,7 +173,7 @@ export function FatSecretAttribution() {
 export function Title({ children, size = 22 }: { children: ReactNode; size?: number }) {
   const C = useColors();
   return (
-    <Text style={{ color: C.text, fontSize: size, fontWeight: '600', letterSpacing: -0.6 }}>
+    <Text style={{ color: C.text, fontSize: size, fontWeight: '500', letterSpacing: -0.5 }}>
       {children}
     </Text>
   );
@@ -187,18 +190,37 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
       style={[
         {
           backgroundColor: C.surface,
-          borderWidth: 1,
+          borderWidth: design.borderWidth,
           borderColor: C.border,
-          borderRadius: 20,
+          borderRadius: 24,
           borderCurve: 'continuous',
-          padding: 22,
+          padding: 20,
           gap: 20,
+          overflow: 'hidden',
         },
         style,
       ]}
     >
+      <SurfaceFade />
       {children}
     </View>
+  );
+}
+// Decorative only: the tint stays behind content and never intercepts gestures.
+export function SurfaceFade() {
+  const { colors: C, scheme } = useAppearance();
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={
+        scheme === 'dark'
+          ? ['#28404755', '#17232922', '#080c0d00']
+          : [`${C.blue}0b`, `${C.surface}00`]
+      }
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+    />
   );
 }
 export function Button({
@@ -221,26 +243,30 @@ export function Button({
   label?: string;
 }) {
   const C = useColors();
-  const color = danger ? C.red : quiet ? C.text : '#fff';
+  const { scheme } = useAppearance();
+  const color = danger ? C.red : quiet ? C.text : scheme === 'dark' ? C.bg : '#fff';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label ?? (typeof children === 'string' ? children : undefined)}
       accessibilityState={{ disabled: disabled || loading }}
       disabled={disabled || loading}
+      haptic="light"
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 44,
         paddingHorizontal: children ? 16 : 11,
-        borderRadius: 12,
+        borderRadius: design.controlRadius,
+        borderCurve: 'continuous',
         flexDirection: 'row',
         gap: 8,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: quiet ? C.elevated : C.blueDark,
-        borderWidth: quiet ? 1 : 0,
+        borderWidth: quiet ? design.borderWidth : 0,
         borderColor: C.border,
-        opacity: disabled ? 0.4 : pressed ? 0.65 : 1,
+        opacity: disabled ? 0.4 : pressed ? 0.82 : 1,
+        transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
       {loading ? (
@@ -248,26 +274,28 @@ export function Button({
       ) : icon ? (
         <Icon name={icon} color={color} size={18} />
       ) : null}
-      {children && <Text style={{ color, fontWeight: '600', fontSize: 14 }}>{children}</Text>}
+      {children && <Text style={{ color, fontWeight: '500', fontSize: 14 }}>{children}</Text>}
     </Pressable>
   );
 }
 export function PeriodControl({
   value,
   onChange,
-  compact = false,
+  compact: requestedCompact = false,
 }: {
   value: Period;
   onChange: (period: Period) => void;
   compact?: boolean;
 }) {
   const C = useColors();
+  const { width } = useWindowDimensions();
+  const compact = requestedCompact || width < 600;
   return (
     <Row
       style={{
-        backgroundColor: C.bg,
+        backgroundColor: C.elevated,
         padding: compact ? 3 : 4,
-        borderRadius: compact ? 10 : 12,
+        borderRadius: 24,
         gap: 2,
         alignSelf: 'flex-start',
         flexWrap: 'wrap',
@@ -280,18 +308,18 @@ export function PeriodControl({
           accessibilityState={{ selected: period === value }}
           onPress={() => onChange(period)}
           style={{
-            paddingHorizontal: compact ? 11 : 15,
-            minHeight: compact ? 32 : 38,
+            paddingHorizontal: compact ? 12 : 15,
+            minHeight: 44,
             justifyContent: 'center',
-            backgroundColor: period === value ? C.elevated : 'transparent',
-            borderRadius: compact ? 7 : 9,
+            backgroundColor: period === value ? C.blue : 'transparent',
+            borderRadius: 20,
           }}
         >
           <Text
             style={{
               fontSize: compact ? 12 : 13,
               fontWeight: '600',
-              color: period === value ? C.text : C.muted,
+              color: period === value ? C.bg : C.muted,
             }}
           >
             {period}
@@ -334,7 +362,7 @@ export function Page({
         <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
           <View style={{ gap: 9 }}>
             <Label>{eyebrow}</Label>
-            {process.env.EXPO_OS === 'web' && width >= 850 && <Title size={34}>{title}</Title>}
+            <Title size={30}>{title === 'Weight' ? 'Weight Tracker' : title}</Title>
           </View>
           {action}
         </Row>
@@ -372,7 +400,7 @@ export function Empty({
           width: 48,
           height: 48,
           borderRadius: 15,
-          backgroundColor: '#719bff12',
+          backgroundColor: `${C.blue}12`,
           justifyContent: 'center',
           alignItems: 'center',
           marginBottom: 4,
@@ -409,21 +437,30 @@ export function Notice({ message }: { message: string }) {
 }
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const C = useColors();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ color: C.muted, fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: C.muted, fontSize: 13 }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor="#616a79"
+        placeholderTextColor={C.muted}
         selectionColor={C.blue}
         {...props}
+        onFocus={(event) => {
+          setFocused(true);
+          props.onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          props.onBlur?.(event);
+        }}
         style={[
           {
             backgroundColor: C.bg,
             color: C.text,
             borderWidth: 1,
-            borderColor: C.border,
-            borderRadius: 12,
+            borderColor: focused ? C.blue : C.border,
+            borderRadius: design.controlRadius,
             padding: 14,
             fontSize: 16,
             minHeight: 50,
@@ -464,7 +501,7 @@ export function NumericField({
     />
   );
 }
-export function dismissSheet(fallback: '/' | '/diet' | '/running' | '/account' = '/') {
+export function dismissSheet(fallback: '/' | '/maxes' | '/diet' | '/running' | '/account' = '/') {
   if (fallback === '/account') router.dismissTo('/account');
   else if (router.canGoBack()) router.back();
   else router.replace(fallback);
@@ -484,16 +521,18 @@ export function Sheet({
   const pathname = usePathname();
   const fallback = pathname.startsWith('/account/')
     ? '/account'
-    : pathname === '/privacy' || pathname === '/support'
-      ? '/account'
-      : pathname === '/food' ||
-          pathname === '/my-foods' ||
-          pathname === '/restaurants' ||
-          pathname === '/goals'
-        ? '/diet'
-        : pathname === '/run' || pathname === '/run-history' || pathname === '/strava'
-          ? '/running'
-          : '/';
+    : pathname === '/lift'
+      ? '/maxes'
+      : pathname === '/privacy' || pathname === '/support'
+        ? '/account'
+        : pathname === '/food' ||
+            pathname === '/my-foods' ||
+            pathname === '/restaurants' ||
+            pathname === '/goals'
+          ? '/diet'
+          : pathname === '/run' || pathname === '/run-history' || pathname === '/strava'
+            ? '/running'
+            : '/';
   return (
     <Dialog title={title} onDismiss={onDismiss ?? (() => dismissSheet(fallback))}>
       <ScrollView
@@ -552,7 +591,7 @@ export function NutritionStrip({ nutrition }: { nutrition: Nutrition }) {
                       ? C.gold
                       : C.purple,
               fontSize: 21,
-              fontWeight: '600',
+              fontWeight: '500',
               fontVariant: ['tabular-nums'],
             }}
           >
@@ -580,7 +619,9 @@ export function useAction() {
     setError(null);
     try {
       await action();
+      hapticFeedback('success');
     } catch (e) {
+      hapticFeedback('error');
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
     } finally {
       inFlight.current = false;

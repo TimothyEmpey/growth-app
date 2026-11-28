@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useJournal, updateJournal } from '@/data/journal-store';

@@ -4,7 +4,8 @@ import type { Run } from '@/domain/types';
 import type { Units } from '@/domain/account';
 import { useColors } from '@/providers/appearance';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { Body, Icon, Row } from './ui';
 import { ServiceLogo } from './service-logo';
 
@@ -22,10 +23,10 @@ export function RunHistoryRow({ run, units }: { run: Run; units: Units }) {
         router.push({ pathname: '/run', params: { id: run.id, source: run.source ?? 'strava' } })
       }
       style={({ pressed }) => ({
-        borderBottomWidth: 1,
+        borderBottomWidth: 0.5,
         borderColor: C.border,
         paddingVertical: 20,
-        opacity: pressed ? 0.65 : 1,
+        opacity: pressed ? 0.8 : 1,
       })}
     >
       <Row>
@@ -55,7 +56,7 @@ export function RunHistoryRow({ run, units }: { run: Run; units: Units }) {
           </View>
         )}
         <View style={{ flex: 1, gap: 7 }}>
-          <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>{run.title}</Text>
+          <Text style={{ color: C.text, fontSize: 16, fontWeight: '500' }}>{run.title}</Text>
           <Body>{formatDate(run.localDate)}</Body>
           <Row style={{ flexWrap: 'wrap', gap: 18 }}>
             <Text style={{ color: C.text, fontSize: 14 }}>{run.sport}</Text>

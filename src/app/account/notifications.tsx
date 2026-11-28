@@ -1,3 +1,4 @@
+import { hapticFeedback } from '@/services/haptics';
 import { useEffect, useState } from 'react';
 import { Linking, Switch, Text, View } from 'react-native';
 import { Body, Button, Card, Label, Notice, Row, Sheet } from '@/components/ui';
@@ -21,9 +22,7 @@ const reminderOrder: ReminderId[] = ['weight', 'breakfast', 'lunch', 'dinner', '
 
 export default function NotificationsSheet() {
   const C = useColors();
-  const [preferences, setPreferences] = useState<ReminderPreferences>(
-    defaultReminderPreferences,
-  );
+  const [preferences, setPreferences] = useState<ReminderPreferences>(defaultReminderPreferences);
   const [permission, setPermission] = useState<ReminderPermission>('undetermined');
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -95,7 +94,10 @@ export default function NotificationsSheet() {
                     accessibilityLabel={`${definition.title} reminder`}
                     disabled={!ready || saving || process.env.EXPO_OS === 'web'}
                     value={setting.enabled}
-                    onValueChange={(enabled) => void toggle(id, enabled)}
+                    onValueChange={(enabled) => {
+                      hapticFeedback();
+                      void toggle(id, enabled);
+                    }}
                     trackColor={{ false: C.border, true: C.blue }}
                     thumbColor="#fff"
                   />

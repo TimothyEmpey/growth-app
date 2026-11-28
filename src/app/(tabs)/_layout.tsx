@@ -8,7 +8,8 @@ function tabTitle(path: string) {
   if (path === '/account') return 'Account';
   if (path === '/running') return 'Activity';
   if (path === '/diet') return 'Diet';
-  if (path === '/') return 'Lifting';
+  if (path === '/') return 'Weight';
+  if (path === '/maxes') return 'Lifting';
   return null;
 }
 
@@ -18,7 +19,7 @@ export default function TabsLayout() {
   const { width } = useWindowDimensions();
   const currentTitle = tabTitle(path);
   const [observedPath, setObservedPath] = useState(path);
-  const [lastTabTitle, setLastTabTitle] = useState(currentTitle ?? 'Lifting');
+  const [lastTabTitle, setLastTabTitle] = useState(currentTitle ?? 'Weight');
   if (path !== observedPath) {
     setObservedPath(path);
     if (currentTitle) setLastTabTitle(currentTitle);
@@ -42,7 +43,7 @@ export default function TabsLayout() {
               <Text style={{ color: C.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.8 }}>
                 Growth<Text style={{ color: C.blue }}>.</Text>
               </Text>
-              <Text style={{ color: C.text, fontSize: 17, fontWeight: '600' }}>{title}</Text>
+              <Text style={{ color: C.muted, fontSize: 16, fontWeight: '500' }}>{title}</Text>
             </View>
           ),
           headerShadowVisible: false,

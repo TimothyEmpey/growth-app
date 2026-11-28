@@ -1,9 +1,19 @@
 import { useAppearance, useColors } from '@/providers/appearance';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { hapticFeedback } from '@/services/haptics';
 
 export default function AppTabs() {
   const C = useColors();
   const { preference, scheme } = useAppearance();
+  const path = usePathname();
+  const lastTab = useRef(path);
+  useEffect(() => {
+    if (!['/', '/maxes', '/running', '/diet', '/account'].includes(path)) return;
+    if (lastTab.current !== path) hapticFeedback();
+    lastTab.current = path;
+  }, [path]);
   return (
     <NativeTabs
       key={`${preference}-${scheme}`}
@@ -16,6 +26,10 @@ export default function AppTabs() {
       shadowColor={C.border}
     >
       <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Weight</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="scalemass" md="monitor_weight" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="maxes">
         <NativeTabs.Trigger.Label>Lifting</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="dumbbell.fill" md="fitness_center" />
       </NativeTabs.Trigger>

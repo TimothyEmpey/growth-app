@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -153,9 +154,9 @@ export default function RestaurantsSheet() {
                     paddingHorizontal: multiFoods.some((item) => item.id === food.id) ? 10 : 0,
                     marginHorizontal: multiFoods.some((item) => item.id === food.id) ? -10 : 0,
                     borderRadius: multiFoods.some((item) => item.id === food.id) ? 10 : 0,
-                    borderBottomWidth: 1,
+                    borderBottomWidth: 0.5,
                     borderColor: C.border,
-                    opacity: pressed ? 0.65 : 1,
+                    opacity: pressed ? 0.8 : 1,
                     backgroundColor: multiFoods.some((item) => item.id === food.id)
                       ? C.elevated
                       : 'transparent',
@@ -163,7 +164,7 @@ export default function RestaurantsSheet() {
                 >
                   <Row>
                     <View style={{ flex: 1, gap: 4 }}>
-                      <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>
+                      <Text style={{ color: C.text, fontSize: 16, fontWeight: '500' }}>
                         {food.name}
                       </Text>
                       <Body>{food.brand}</Body>
@@ -228,13 +229,13 @@ export default function RestaurantsSheet() {
                 onPress={() => openRestaurant(name)}
                 style={({ pressed }) => ({
                   paddingVertical: 16,
-                  borderBottomWidth: 1,
+                  borderBottomWidth: 0.5,
                   borderColor: C.border,
-                  opacity: pressed ? 0.65 : 1,
+                  opacity: pressed ? 0.8 : 1,
                 })}
               >
                 <Row>
-                  <Text style={{ flex: 1, color: C.text, fontSize: 16, fontWeight: '600' }}>
+                  <Text style={{ flex: 1, color: C.text, fontSize: 16, fontWeight: '500' }}>
                     {name}
                   </Text>
                   <Icon name="right" size={18} />

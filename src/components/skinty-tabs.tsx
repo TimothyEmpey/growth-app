@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/providers/appearance';
 import { Icon, type IconName } from './ui';
@@ -69,6 +70,9 @@ export default function SkintyTabs() {
             }}
           />
           <TabTrigger name="lifting" href="/" asChild>
+            <SkintyTabButton icon="chart">Weight</SkintyTabButton>
+          </TabTrigger>
+          <TabTrigger name="maxes" href="/maxes" asChild>
             <SkintyTabButton icon="lift">Lifting</SkintyTabButton>
           </TabTrigger>
           <TabTrigger name="running" href="/running" asChild>

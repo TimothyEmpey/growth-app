@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-const MAIN_ROUTES = ['/', '/running', '/diet', '/account'] as const;
+const MAIN_ROUTES = ['/', '/maxes', '/running', '/diet', '/account'] as const;
 const PAGE_SWIPE_DISTANCE = 70;
 const DELETE_SWIPE_DISTANCE = 96;
 

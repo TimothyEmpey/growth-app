@@ -5,32 +5,32 @@ import { useJournal } from '@/data/journal-store';
 import type { Appearance as AppearancePreference } from '@/domain/account';
 
 export const darkColors = {
-  bg: '#101216',
-  surface: '#191c22',
-  elevated: '#20242d',
-  border: '#30353f',
-  text: '#f4f6fb',
-  muted: '#969fad',
-  blue: '#719bff',
-  blueDark: '#2b5be7',
-  green: '#71d7b1',
-  gold: '#e5bb73',
-  purple: '#b69bfa',
-  red: '#ff9696',
+  bg: '#080c0d',
+  surface: '#101718',
+  elevated: '#1b2426',
+  border: '#2d393b',
+  text: '#f7f8f8',
+  muted: '#a5b1b4',
+  blue: '#f2f5f5',
+  blueDark: '#f2f5f5',
+  green: '#e4eeee',
+  gold: '#d9dfe0',
+  purple: '#c8d2d6',
+  red: '#eea4a3',
 };
 export const lightColors: typeof darkColors = {
-  bg: '#f5f6fa',
+  bg: '#f2f4f3',
   surface: '#ffffff',
-  elevated: '#edf0f6',
-  border: '#d9dee8',
-  text: '#18202e',
-  muted: '#5c687b',
-  blue: '#315fcb',
-  blueDark: '#2b5be7',
-  green: '#18785c',
-  gold: '#926315',
-  purple: '#7550bb',
-  red: '#b73642',
+  elevated: '#e9eeec',
+  border: '#d6dfdb',
+  text: '#202a2b',
+  muted: '#606e70',
+  blue: '#42658c',
+  blueDark: '#42658c',
+  green: '#28715a',
+  gold: '#89672c',
+  purple: '#75618f',
+  red: '#af454a',
 };
 export const coffeeColors: typeof darkColors = {
   bg: '#f7f1e8',
@@ -125,6 +125,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       document.documentElement.style.setProperty('--growth-bg', colors.bg);
       document.documentElement.style.setProperty('--growth-surface', colors.surface);
       document.documentElement.style.setProperty('--growth-border', colors.border);
+      document.documentElement.style.setProperty('--growth-accent', colors.blue);
     } else {
       void SystemUI.setBackgroundColorAsync(colors.bg);
     }

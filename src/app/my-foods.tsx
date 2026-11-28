@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useColors } from '@/providers/appearance';
@@ -281,17 +282,17 @@ export default function MyFoodsSheet() {
                 return (
                   <Row
                     key={food.id}
-                    style={{ paddingVertical: 16, borderBottomWidth: 1, borderColor: C.border }}
+                    style={{ paddingVertical: 16, borderBottomWidth: 0.5, borderColor: C.border }}
                   >
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Use ${food.name}`}
                       onPress={() => select(food)}
-                      style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.65 : 1 })}
+                      style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.8 : 1 })}
                     >
                       <Row>
                         <View style={{ flex: 1, gap: 4 }}>
-                          <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>
+                          <Text style={{ color: C.text, fontSize: 16, fontWeight: '500' }}>
                             {food.name}
                           </Text>
                           <Body>

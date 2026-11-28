@@ -1,6 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { formatReminderTime } from '@/domain/reminders';
 import { useAppearance, useColors } from '@/providers/appearance';
 
@@ -36,7 +37,7 @@ export function TimeField({
           minWidth: 88,
           paddingHorizontal: 12,
           borderRadius: 11,
-          borderWidth: 1,
+          borderWidth: 0.5,
           borderColor: C.border,
           backgroundColor: C.elevated,
           alignItems: 'center',
@@ -44,7 +45,7 @@ export function TimeField({
           opacity: disabled ? 0.45 : pressed ? 0.65 : 1,
         })}
       >
-        <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>
+        <Text style={{ color: C.text, fontSize: 15, fontWeight: '500' }}>
           {formatReminderTime({ hour, minute })}
         </Text>
       </Pressable>
@@ -77,12 +78,12 @@ export function TimeField({
               gap: 14,
               borderRadius: 22,
               borderCurve: 'continuous',
-              borderWidth: 1,
+              borderWidth: 0.5,
               borderColor: C.border,
               backgroundColor: C.surface,
             }}
           >
-            <Text style={{ color: C.text, fontSize: 19, fontWeight: '600' }}>Reminder time</Text>
+            <Text style={{ color: C.text, fontSize: 19, fontWeight: '500' }}>Reminder time</Text>
             <DateTimePicker
               value={draft}
               mode="time"
@@ -100,7 +101,7 @@ export function TimeField({
                 onPress={() => setOpen(false)}
                 style={{ paddingHorizontal: 16, paddingVertical: 11 }}
               >
-                <Text style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>Cancel</Text>
+                <Text style={{ color: C.text, fontSize: 15, fontWeight: '500' }}>Cancel</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -115,7 +116,7 @@ export function TimeField({
                   backgroundColor: C.blueDark,
                 }}
               >
-                <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>Done</Text>
+                <Text style={{ color: '#fff', fontSize: 15, fontWeight: '500' }}>Done</Text>
               </Pressable>
             </View>
           </View>

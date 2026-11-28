@@ -1,6 +1,7 @@
 import { useColors } from '@/providers/appearance';
 import { useState } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import Svg, { Circle } from 'react-native-svg';
 import { router } from 'expo-router';
 import { useJournal, updateJournal } from '@/data/journal-store';
@@ -138,7 +139,7 @@ export default function DietPage() {
               style={{
                 color: C.text,
                 fontSize: compact ? 28 : 36,
-                fontWeight: '600',
+                fontWeight: '400',
                 fontVariant: ['tabular-nums'],
                 letterSpacing: -1,
               }}
@@ -165,7 +166,7 @@ export default function DietPage() {
                         fontSize: 15,
                         color,
                         fontVariant: ['tabular-nums'],
-                        fontWeight: '600',
+                        fontWeight: '500',
                       }}
                     >
                       {Number(value.toFixed(1))}
@@ -239,7 +240,7 @@ export default function DietPage() {
                       style={{
                         color: C.text,
                         fontSize: 17,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         textTransform: 'capitalize',
                       }}
                     >

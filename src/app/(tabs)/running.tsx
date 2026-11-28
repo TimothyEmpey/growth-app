@@ -102,7 +102,7 @@ export default function RunningPage() {
         }}
       >
         <Title size={18}>Your {activity === 'all' ? 'activity' : activityNoun} overview</Title>
-        <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Row style={{ alignItems: 'flex-start', flexWrap: 'wrap', maxWidth: '100%' }}>
           <Dropdown
             label="Activity type"
             value={activity}
@@ -174,7 +174,7 @@ export default function RunningPage() {
               style={{
                 color: metric.color,
                 fontSize: 36,
-                fontWeight: '600',
+                fontWeight: '400',
                 fontVariant: ['tabular-nums'],
                 letterSpacing: -1,
               }}

@@ -2,7 +2,8 @@ import { usePreferences } from '@/hooks/use-preferences';
 import { displayWeight } from '@/domain/account';
 import { useColors } from '@/providers/appearance';
 import { useEffect, useState } from 'react';
-import { View, Pressable, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import Svg, {
   Circle,
   Defs,
@@ -15,6 +16,7 @@ import Svg, {
 import type { Period, WeightEntry } from '@/domain/types';
 import { formatDate, parseDate, weightsForChart, type ChartWeightPoint } from '@/domain/journal';
 import { Empty } from './ui';
+import { hapticFeedback } from '@/services/haptics';
 
 // Plot recorded weights at their actual date positions; no measurements are added for gaps.
 export function WeightChart({
@@ -45,8 +47,8 @@ export function WeightChart({
         style={{
           minHeight: compact ? 135 : 240,
           justifyContent: 'center',
-          borderTopWidth: 1,
-          borderBottomWidth: 1,
+          borderTopWidth: 0.5,
+          borderBottomWidth: 0.5,
           borderColor: C.border,
         }}
       >
@@ -87,7 +89,7 @@ export function WeightChart({
       >
         <Defs>
           <LinearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={C.blue} stopOpacity={0.24} />
+            <Stop offset="0" stopColor={C.blue} stopOpacity={0.30} />
             <Stop offset="1" stopColor={C.blue} stopOpacity={0} />
           </LinearGradient>
         </Defs>
@@ -109,7 +111,7 @@ export function WeightChart({
             fill="url(#weight-fill)"
           />
         )}
-        <Path d={line} stroke={C.blue} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+        <Path d={line} stroke={C.blue} strokeWidth={2} fill="none" strokeLinejoin="round" />
         {points.map((e) => (
           <Circle
             key={e.id}
@@ -140,7 +142,10 @@ export function WeightChart({
             accessibilityRole="button"
             accessibilityLabel={`${entry.periodLabel}: ${displayWeight(entry.pounds, units)} ${unit}${entry.count > 1 ? ` average from ${entry.count} entries` : ''}`}
             accessibilityHint="Press and hold to show this point above the chart."
-            onPressIn={() => onHoldChange(entry)}
+            onPressIn={() => {
+              hapticFeedback();
+              onHoldChange(entry);
+            }}
             onPressOut={() => onHoldChange(null)}
             style={{
               position: 'absolute',

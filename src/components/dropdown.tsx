@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Modal,
-  Pressable,
   ScrollView,
   Text,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   View,
 } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { useColors } from '@/providers/appearance';
+import { hapticFeedback } from '@/services/haptics';
 
 export type DropdownOption<T extends string | number> = { value: T; label: string };
 
@@ -52,6 +53,7 @@ export function Dropdown<T extends string | number>({
   );
 
   const selectDraft = (next: T) => {
+    if (next !== draftRef.current) hapticFeedback();
     draftRef.current = next;
     setDraft(next);
     if (commitTimer.current) clearTimeout(commitTimer.current);
@@ -112,7 +114,7 @@ export function Dropdown<T extends string | number>({
         style={({ pressed }) => ({
           minHeight: 42,
           paddingHorizontal: 13,
-          borderWidth: 1,
+          borderWidth: 0.5,
           borderColor: open ? C.blue : C.border,
           backgroundColor: C.surface,
           borderRadius: 10,
@@ -123,7 +125,7 @@ export function Dropdown<T extends string | number>({
           gap: 12,
         })}
       >
-        <Text style={{ color: C.text, fontSize: 14, fontWeight: '600' }}>{selected.label}</Text>
+        <Text style={{ color: C.text, fontSize: 14, fontWeight: '500' }}>{selected.label}</Text>
         <Text style={{ color: C.muted, fontSize: 17 }}>⌄</Text>
       </Pressable>
 
@@ -152,9 +154,9 @@ export function Dropdown<T extends string | number>({
                 maxWidth: 360,
                 padding: 18,
                 gap: 12,
-                borderWidth: 1,
+                borderWidth: 0.5,
                 borderColor: C.border,
-                borderRadius: 18,
+                borderRadius: 16,
                 backgroundColor: C.surface,
                 boxShadow: '0 18px 55px rgba(0, 0, 0, 0.45)',
               }}

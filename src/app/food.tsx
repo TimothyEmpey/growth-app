@@ -6,11 +6,11 @@ import {
   Animated,
   Easing,
   Modal,
-  Pressable,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useJournal, updateJournal } from '@/data/journal-store';
@@ -276,7 +276,7 @@ function FoodForm() {
                 style={({ pressed }) => ({
                   minHeight: 50,
                   paddingHorizontal: 14,
-                  borderWidth: 1,
+                  borderWidth: 0.5,
                   borderColor: portionMenuOpen ? C.blue : C.border,
                   backgroundColor: C.bg,
                   borderRadius: 10,
@@ -295,7 +295,7 @@ function FoodForm() {
               {portionMenuOpen && (
                 <View
                   style={{
-                    borderWidth: 1,
+                    borderWidth: 0.5,
                     borderColor: C.border,
                     backgroundColor: C.bg,
                     borderRadius: 10,
@@ -459,7 +459,7 @@ function FoodForm() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: C.elevated,
-                    borderWidth: 1,
+                    borderWidth: 0.5,
                     borderColor: C.border,
                     borderRadius: 12,
                     borderCurve: 'continuous',
@@ -745,7 +745,7 @@ function ReportFoodModal({
             gap: 16,
             borderRadius: 24,
             borderCurve: 'continuous',
-            borderWidth: 1,
+            borderWidth: 0.5,
             borderColor: C.border,
             backgroundColor: C.surface,
           }}
@@ -785,7 +785,7 @@ function ReportFoodModal({
                         alignItems: 'center',
                         gap: 12,
                         borderRadius: 12,
-                        borderWidth: 1,
+                        borderWidth: 0.5,
                         borderColor: active ? C.blue : C.border,
                         backgroundColor: active ? `${C.blue}12` : C.bg,
                         opacity: pressed ? 0.7 : 1,
@@ -922,9 +922,9 @@ function BarcodeScannerOverlay({
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: 'rgba(5, 7, 11, 0.64)',
-                borderWidth: 1,
+                borderWidth: 0.5,
                 borderColor: 'rgba(255,255,255,0.22)',
-                opacity: pressed ? 0.65 : 1,
+                opacity: pressed ? 0.8 : 1,
               })}
             >
               <Icon name="close" size={22} color="#fff" />
@@ -936,7 +936,7 @@ function BarcodeScannerOverlay({
                 width: frameWidth,
                 height: frameHeight,
                 borderRadius: 20,
-                borderWidth: 1,
+                borderWidth: 0.5,
                 borderColor: 'rgba(255,255,255,0.78)',
                 overflow: 'hidden',
                 backgroundColor: 'rgba(3, 6, 12, 0.1)',
@@ -1017,7 +1017,7 @@ function BarcodeScannerOverlay({
               borderRadius: 16,
               borderCurve: 'continuous',
               backgroundColor: 'rgba(5, 7, 11, 0.72)',
-              borderWidth: 1,
+              borderWidth: 0.5,
               borderColor: 'rgba(255,255,255,0.16)',
             }}
           >
@@ -1057,7 +1057,7 @@ function FoodResult({
         paddingHorizontal: selected ? 10 : 0,
         marginHorizontal: selected ? -10 : 0,
         borderRadius: selected ? 10 : 0,
-        borderBottomWidth: 1,
+        borderBottomWidth: 0.5,
         borderColor: C.border,
         backgroundColor: selected ? C.elevated : 'transparent',
       }}

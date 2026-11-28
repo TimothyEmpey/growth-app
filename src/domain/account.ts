@@ -7,7 +7,7 @@ export type Preferences = {
   appearance: Appearance;
   units: Units;
   defaultPeriod: Period;
-  startPage: '/' | '/running' | '/diet' | '/account';
+  startPage: '/' | '/maxes' | '/running' | '/diet' | '/account';
   appleHealthConnected: boolean;
   communityFoodsEnabled: boolean;
 };
@@ -45,7 +45,7 @@ export function normalizePreferences(value: Partial<Preferences> = {}): Preferen
     defaultPeriod: ['Week', 'Month', 'Year', 'All'].includes(value.defaultPeriod ?? '')
       ? value.defaultPeriod!
       : 'Month',
-    startPage: ['/', '/running', '/diet', '/account'].includes(value.startPage ?? '')
+    startPage: ['/', '/maxes', '/running', '/diet', '/account'].includes(value.startPage ?? '')
       ? value.startPage!
       : '/',
     appleHealthConnected: value.appleHealthConnected === true,

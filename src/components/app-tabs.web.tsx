@@ -2,7 +2,8 @@ import { useAppearance, useColors } from '@/providers/appearance';
 import { Image } from 'expo-image';
 import { Tabs, TabList, TabTrigger, TabSlot, type TabTriggerSlotProps } from 'expo-router/ui';
 import { usePathname } from 'expo-router';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './ui';
 
@@ -33,18 +34,18 @@ function TabButton({
               ? 'rgba(255, 247, 251, 0.94)'
               : 'rgba(255, 232, 244, 0.76)'
             : isFocused
-              ? `${C.blue}17`
+              ? C.elevated
               : 'transparent',
         opacity: pressed ? 0.65 : 1,
         flex: compact ? 1 : undefined,
-        borderWidth: 1,
+        borderWidth: 0.5,
         borderColor:
           skinty && compact
             ? isFocused
               ? 'rgba(255, 255, 255, 0.96)'
               : 'rgba(255, 255, 255, 0.48)'
             : isFocused
-              ? `${C.blue}26`
+              ? 'transparent'
               : 'transparent',
       })}
     >
@@ -52,7 +53,7 @@ function TabButton({
       <Text
         style={{
           color: skinty && compact ? C.text : isFocused ? C.text : C.muted,
-          fontWeight: '600',
+          fontWeight: '500',
           fontSize: compact ? 12 : 15,
         }}
       >
@@ -87,7 +88,9 @@ export default function AppTabs() {
         ? 'Activity'
         : path === '/diet'
           ? 'Diet'
-          : 'Lifting';
+          : path === '/maxes'
+            ? 'Lifting'
+            : 'Weight';
   return (
     <Tabs style={{ flex: 1, flexDirection: compact ? 'column' : 'row', backgroundColor: C.bg }}>
       {compact && (
@@ -100,14 +103,14 @@ export default function AppTabs() {
             alignItems: 'center',
             justifyContent: 'space-between',
             backgroundColor: C.bg,
-            borderBottomWidth: 1,
+            borderBottomWidth: 0,
             borderColor: C.border,
           }}
         >
           <Text style={{ color: C.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.8 }}>
             Growth<Text style={{ color: C.blue }}>.</Text>
           </Text>
-          <Text style={{ color: C.text, fontSize: 17, fontWeight: '600' }}>{title}</Text>
+          <Text style={{ color: C.text, fontSize: 17, fontWeight: '500' }}>{title}</Text>
         </View>
       )}
       <TabList asChild>
@@ -125,7 +128,7 @@ export default function AppTabs() {
                   right: 0,
                   zIndex: 10,
                   padding: 8,
-                  borderTopWidth: 1,
+                  borderTopWidth: 0.5,
                   borderColor: C.border,
                 }
               : {
@@ -133,7 +136,7 @@ export default function AppTabs() {
                   gap: 8,
                   width: 228,
                   backgroundColor: C.surface,
-                  borderRightWidth: 1,
+                  borderRightWidth: 0.5,
                   borderColor: C.border,
                   padding: 22,
                   paddingTop: 38,
@@ -172,10 +175,10 @@ export default function AppTabs() {
               </Text>
               <Text
                 style={{
-                  color: '#6d7787',
+                  color: C.muted,
                   fontSize: 12,
                   letterSpacing: 1.6,
-                  fontWeight: '600',
+                  fontWeight: '500',
                   marginBottom: 18,
                   marginLeft: 15,
                 }}
@@ -185,6 +188,11 @@ export default function AppTabs() {
             </>
           )}
           <TabTrigger name="lifting" href="/" asChild>
+            <TabButton compact={compact} icon="chart" skinty={skinty}>
+              Weight
+            </TabButton>
+          </TabTrigger>
+          <TabTrigger name="maxes" href="/maxes" asChild>
             <TabButton compact={compact} icon="lift" skinty={skinty}>
               Lifting
             </TabButton>

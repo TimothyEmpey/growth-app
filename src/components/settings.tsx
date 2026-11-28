@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '@/components/pressable';
 import type { ReactNode } from 'react';
 import { Body, Icon, Row, type IconName } from './ui';
 import { useColors } from '@/providers/appearance';
@@ -21,19 +22,19 @@ export function SettingsRow({
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 86,
-        paddingVertical: 19,
+        minHeight: 76,
+        paddingVertical: 15,
         gap: 12,
-        opacity: pressed ? 0.65 : 1,
+        opacity: pressed ? 0.8 : 1,
       })}
     >
       <Row>
         {leading ?? (
           <View
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 14,
+              width: 38,
+              height: 38,
+              borderRadius: 11,
               backgroundColor: C.elevated,
               justifyContent: 'center',
               alignItems: 'center',
@@ -43,7 +44,7 @@ export function SettingsRow({
           </View>
         )}
         <View style={{ flex: 1, gap: 5 }}>
-          <Text style={{ color: C.text, fontWeight: '600', fontSize: 17 }}>{title}</Text>
+          <Text style={{ color: C.text, fontWeight: '500', fontSize: 16 }}>{title}</Text>
           <Body>{detail}</Body>
         </View>
         <Icon name="right" size={18} />
@@ -76,8 +77,8 @@ export function Choice<T extends string>({
       onPress={() => onSelect(value)}
       style={({ pressed }) => ({
         padding: 17,
-        borderRadius: 14,
-        borderWidth: 1,
+        borderRadius: 11,
+        borderWidth: 0.5,
         borderColor: active ? C.blue : C.border,
         backgroundColor: active ? `${C.blue}12` : C.bg,
         opacity: pressed || disabled ? 0.65 : 1,
@@ -85,7 +86,7 @@ export function Choice<T extends string>({
     >
       <Row>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
+          <Text style={{ color: C.text, fontSize: 16, fontWeight: '500' }}>{title}</Text>
           {detail && <Body>{detail}</Body>}
         </View>
         <View
