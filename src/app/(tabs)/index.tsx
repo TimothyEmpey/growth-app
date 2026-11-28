@@ -1,3 +1,4 @@
+import { weightProgress } from '@/domain/weight-progress';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Pressable } from '@/components/pressable';
 import { usePreferences, useDefaultPeriod } from '@/hooks/use-preferences';
@@ -37,20 +38,13 @@ export default function WeightPage() {
   const [goalOpen, setGoalOpen] = useState(false);
   const [goalInput, setGoalInput] = useState('');
   const action = useAction();
-  const targetDistance = goal ? Math.abs(goal.startPounds - goal.pounds) : 0;
-  const direction = goal && goal.pounds > goal.startPounds ? 1 : -1;
-  const achieved = goal && latest ? (latest.pounds - goal.startPounds) * direction : 0;
-  const progress =
-    goal && latest
-      ? targetDistance === 0
-        ? latest.pounds === goal.pounds
-          ? 1
-          : 0
-        : Math.max(0, Math.min(1, achieved / targetDistance))
-      : 0;
-  const remaining = goal && latest ? Math.max(0, (goal.pounds - latest.pounds) * direction) : null;
-
   const first = entries[0];
+  const windowProgress = weightProgress(first?.pounds, entries.at(-1)?.pounds, goal?.pounds);
+  const progress = windowProgress?.progress ?? 0;
+  const direction = windowProgress?.direction ?? -1;
+  const achieved = windowProgress?.achieved ?? 0;
+  const remaining = windowProgress?.remaining ?? null;
+
   const change = first && entries.length > 1 ? latest!.pounds - first.pounds : null;
   const difference = (days: number) => {
     const cutoff = new Date();
@@ -85,9 +79,9 @@ export default function WeightPage() {
               numberOfLines={1}
               style={{
                 color: C.text,
-                fontSize: 44,
-                fontWeight: '600',
-                letterSpacing: -2,
+                fontSize: 28,
+                fontWeight: '500',
+                letterSpacing: -1,
                 fontVariant: ['tabular-nums'],
               }}
             >
@@ -96,7 +90,7 @@ export default function WeightPage() {
                 : latest
                   ? displayWeight(latest.pounds, units)
                   : '—'}
-              <Text style={{ fontSize: 17, letterSpacing: 0 }}> {unit}</Text>
+              <Text style={{ fontSize: 14, letterSpacing: 0 }}> {unit}</Text>
             </Text>
             <Text style={{ color: C.blue, fontSize: 16, fontWeight: '500' }}>{delta(change)}</Text>
           </View>
@@ -116,7 +110,11 @@ export default function WeightPage() {
               <Text style={{ fontSize: 14 }}> {unit}</Text>
             </Text>
             <Text style={{ color: C.muted, fontSize: 11 }}>
-              {goal ? `${Math.round(progress * 100)}% of goal` : 'Tap to set a goal'}
+              {goal
+                ? windowProgress
+                  ? `${Math.round(progress * 100)}% of goal`
+                  : 'No data in this period'
+                : 'Tap to set a goal'}
             </Text>
             <View
               style={{
@@ -179,14 +177,14 @@ export default function WeightPage() {
               />
             </Svg>
             <Text style={{ color: C.text, fontSize: 27, fontWeight: '600' }}>
-              {goal ? `${Math.round(progress * 100)}%` : '—'}
+              {windowProgress ? `${Math.round(progress * 100)}%` : '—'}
             </Text>
           </View>
           <View style={{ width: 0.5, height: 84, backgroundColor: C.border }} />
           <View style={{ flex: 1, gap: 12 }}>
             <Title size={17}>Progress to Goal</Title>
             <Text style={{ color: C.text, fontSize: 18 }}>
-              {goal && latest
+              {windowProgress
                 ? `${displayWeight(Math.max(0, achieved), units)} ${unit} ${direction < 0 ? 'lost' : 'gained'}`
                 : 'Set your target'}
             </Text>
