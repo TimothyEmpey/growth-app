@@ -6,9 +6,9 @@ import type { Appearance as AppearancePreference } from '@/domain/account';
 
 export const darkColors = {
   bg: '#0a0a0b',
-  surface: '#141415',
-  elevated: '#222224',
-  border: '#363638',
+  surface: '#101011',
+  elevated: '#1b1b1d',
+  border: '#29292c',
   text: '#f7f7f7',
   muted: '#aaaaaf',
   blue: '#f3f3f3',

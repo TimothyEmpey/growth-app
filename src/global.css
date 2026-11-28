@@ -76,9 +76,9 @@ input {
   height: min(800px, 85dvh);
   min-height: 240px;
   overflow: hidden;
-  border: 1px solid var(--growth-border, #363638);
+  border: 1px solid var(--growth-border, #29292c);
   border-radius: 24px;
-  background: var(--growth-surface, #141415);
+  background: var(--growth-surface, #101011);
   box-shadow: 0 24px 100px #00000080;
 }
 @media (max-width: 640px) {

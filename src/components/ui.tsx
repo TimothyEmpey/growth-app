@@ -214,7 +214,7 @@ export function SurfaceFade() {
       pointerEvents="none"
       colors={
         scheme === 'dark'
-          ? ['#ffffff0d', '#ffffff04', '#ffffff00']
+          ? ['#ffffff07', '#ffffff02', '#ffffff00']
           : [`${C.blue}0b`, `${C.surface}00`]
       }
       start={{ x: 0, y: 0 }}
