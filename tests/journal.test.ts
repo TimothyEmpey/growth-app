@@ -333,3 +333,18 @@ describe('nutrition calculations', () => {
     expect(pace(600 + 2400, 1609.344 * 5)).toBe('10:00');
   });
 });
+
+test('saved weight and rep-specific lift goals survive loading without changing old journals', () => {
+  const journal = emptyJournal();
+  journal.preferences.weightGoal = { pounds: 170, startPounds: 190 };
+  journal.exercises[0].targets = { 1: 315, 5: 225 };
+  const restored = migrateJournal(JSON.parse(JSON.stringify(journal)));
+  expect(restored.preferences.weightGoal).toEqual({ pounds: 170, startPounds: 190 });
+  expect(restored.exercises[0].targets).toEqual({ 1: 315, 5: 225 });
+  expect(migrateJournal(emptyJournal()).preferences.weightGoal).toBeUndefined();
+  journal.preferences.weightGoal.pounds = NaN;
+  journal.exercises[0].targets[1] = -10;
+  const sanitized = migrateJournal(journal);
+  expect(sanitized.preferences.weightGoal).toBeUndefined();
+  expect(sanitized.exercises[0].targets).toEqual({ 5: 225 });
+});

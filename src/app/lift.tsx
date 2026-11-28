@@ -71,6 +71,8 @@ function LiftForm() {
   const [date, setDate] = useState(today());
   const [weight, setWeight] = useState('');
   const [reps, setReps] = useState<RepCount>(repFilter === 'all' ? 1 : repFilter);
+  const [target, setTarget] = useState('');
+  const [editingTarget, setEditingTarget] = useState(false);
   const action = useAction();
   const deleteExercise = () =>
     void action.run(async () => {
@@ -185,6 +187,62 @@ function LiftForm() {
                 Rename
               </Button>
             </Row>
+            <Button
+              quiet
+              onPress={() => {
+                setTarget(
+                  exercise?.targets?.[repFilter]
+                    ? String(displayWeight(exercise.targets[repFilter]!, units))
+                    : '',
+                );
+                setEditingTarget(!editingTarget);
+              }}
+            >
+              {exercise?.targets?.[repFilter] ? 'Edit max goal' : 'Set max goal'}
+            </Button>
+            {editingTarget && (
+              <View style={{ gap: 12 }}>
+                <NumericField
+                  label={`Goal for ${repFilter === 'all' ? 'all reps' : `${repFilter} rep max`} (${unit})`}
+                  value={target}
+                  onChangeText={setTarget}
+                  max={units === 'metric' ? INPUT_LIMITS.liftKg : INPUT_LIMITS.liftLb}
+                />
+                <Row>
+                  <Button
+                    loading={action.busy}
+                    onPress={() =>
+                      void action.run(async () => {
+                        const pounds = weightToPounds(Number(target), units);
+                        if (!positiveAtMost(pounds, INPUT_LIMITS.liftLb))
+                          throw new Error('Enter a valid goal weight.');
+                        await updateJournal((j) => {
+                          const item = j.exercises.find((e) => e.id === id);
+                          if (item) item.targets = { ...item.targets, [repFilter]: pounds };
+                        });
+                        setEditingTarget(false);
+                      })
+                    }
+                  >
+                    Save goal
+                  </Button>
+                  <Button
+                    quiet
+                    onPress={() =>
+                      void action.run(async () => {
+                        await updateJournal((j) => {
+                          const item = j.exercises.find((e) => e.id === id);
+                          if (item?.targets) delete item.targets[repFilter];
+                        });
+                        setEditingTarget(false);
+                      })
+                    }
+                  >
+                    Remove goal
+                  </Button>
+                </Row>
+              </View>
+            )}
             <Button
               quiet
               danger

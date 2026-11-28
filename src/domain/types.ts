@@ -17,7 +17,12 @@ export type RepCount = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type RepFilter = RepCount | 'all';
 export type ActivityFilter =
   'all' | 'run' | 'walk' | 'hike' | 'ride' | 'swim' | 'strength' | 'other';
-export type Exercise = { id: string; name: string; repFilter?: RepFilter };
+export type Exercise = {
+  id: string;
+  name: string;
+  repFilter?: RepFilter;
+  targets?: Partial<Record<RepFilter, number>>;
+};
 export type LiftRecord = {
   id: string;
   exerciseId: string;

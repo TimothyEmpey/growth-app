@@ -93,7 +93,7 @@ export default function RunningPage() {
   const distanceFocused = ['run', 'walk', 'hike'].includes(activity);
   const speedFocused = ['ride', 'swim'].includes(activity);
   return (
-    <Page title="Activity" eyebrow="Every movement counts">
+    <Page title="Cardio" eyebrow="Cardio / Endurance">
       <Row
         style={{
           justifyContent: 'space-between',

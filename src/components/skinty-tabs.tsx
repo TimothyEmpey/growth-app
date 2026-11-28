@@ -76,7 +76,7 @@ export default function SkintyTabs() {
             <SkintyTabButton icon="lift">Lifting</SkintyTabButton>
           </TabTrigger>
           <TabTrigger name="running" href="/running" asChild>
-            <SkintyTabButton icon="run">Activity</SkintyTabButton>
+            <SkintyTabButton icon="run">Cardio</SkintyTabButton>
           </TabTrigger>
           <TabTrigger name="diet" href="/diet" asChild>
             <SkintyTabButton icon="food">Diet</SkintyTabButton>

@@ -90,7 +90,7 @@ export default function PreferencesSheet() {
           [
             ['/', 'Weight'],
             ['/maxes', 'Lifting'],
-            ['/running', 'Activity'],
+            ['/running', 'Cardio'],
             ['/diet', 'Diet'],
             ['/account', 'Account'],
           ] as [Preferences['startPage'], string][]

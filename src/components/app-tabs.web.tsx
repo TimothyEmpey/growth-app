@@ -85,7 +85,7 @@ export default function AppTabs() {
     path === '/account'
       ? 'Account'
       : path === '/running'
-        ? 'Activity'
+        ? 'Cardio'
         : path === '/diet'
           ? 'Diet'
           : path === '/maxes'
@@ -199,7 +199,7 @@ export default function AppTabs() {
           </TabTrigger>
           <TabTrigger name="running" href="/running" asChild>
             <TabButton compact={compact} icon="run" skinty={skinty}>
-              Activity
+              Cardio
             </TabButton>
           </TabTrigger>
           <TabTrigger name="diet" href="/diet" asChild>

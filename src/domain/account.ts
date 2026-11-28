@@ -10,6 +10,7 @@ export type Preferences = {
   startPage: '/' | '/maxes' | '/running' | '/diet' | '/account';
   appleHealthConnected: boolean;
   communityFoodsEnabled: boolean;
+  weightGoal?: { pounds: number; startPounds: number };
 };
 export type Profile = {
   name: string;
@@ -50,6 +51,15 @@ export function normalizePreferences(value: Partial<Preferences> = {}): Preferen
       : '/',
     appleHealthConnected: value.appleHealthConnected === true,
     communityFoodsEnabled: value.communityFoodsEnabled !== false,
+    ...(value.weightGoal &&
+    Number.isFinite(value.weightGoal.pounds) &&
+    value.weightGoal.pounds > 0 &&
+    value.weightGoal.pounds <= 1433 &&
+    Number.isFinite(value.weightGoal.startPounds) &&
+    value.weightGoal.startPounds > 0 &&
+    value.weightGoal.startPounds <= 1433
+      ? { weightGoal: value.weightGoal }
+      : {}),
   };
 }
 export function validateProfile(value: unknown): Profile {

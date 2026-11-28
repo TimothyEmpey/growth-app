@@ -6,7 +6,7 @@ import { Text, View, useWindowDimensions } from 'react-native';
 
 function tabTitle(path: string) {
   if (path === '/account') return 'Account';
-  if (path === '/running') return 'Activity';
+  if (path === '/running') return 'Cardio';
   if (path === '/diet') return 'Diet';
   if (path === '/') return 'Weight';
   if (path === '/maxes') return 'Lifting';

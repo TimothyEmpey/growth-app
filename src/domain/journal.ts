@@ -259,6 +259,20 @@ export function migrateJournal(value: unknown): Journal {
     exercises: journal.exercises.map((exercise) => ({
       ...exercise,
       repFilter: exerciseRepFilter(exercise),
+      ...(exercise.targets
+        ? {
+            targets: Object.fromEntries(
+              Object.entries(exercise.targets ?? {}).filter(
+                ([rep, weight]) =>
+                  (rep === 'all' || REP_COUNTS.includes(Number(rep) as RepCount)) &&
+                  typeof weight === 'number' &&
+                  Number.isFinite(weight) &&
+                  weight > 0 &&
+                  weight <= 5000,
+              ),
+            ),
+          }
+        : {}),
     })),
     lifts: journal.lifts.map((record) => ({ ...record, reps: liftReps(record) })),
     foods: journal.foods.map((food) => ({

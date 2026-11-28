@@ -6,6 +6,7 @@ import { View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/pressable';
 import Svg, {
   Circle,
+  Rect,
   Defs,
   LinearGradient,
   Stop,
@@ -36,7 +37,7 @@ export function WeightChart({
   const [width, setWidth] = useState(600);
   const points = weightsForChart(entries, period);
   useEffect(() => () => onHoldChange(null), [onHoldChange]);
-  const height = compact ? 140 : 250,
+  const height = compact ? 220 : 280,
     left = 42,
     right = width - 16,
     top = compact ? 10 : 16,
@@ -89,7 +90,7 @@ export function WeightChart({
       >
         <Defs>
           <LinearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={C.blue} stopOpacity={0.30} />
+            <Stop offset="0" stopColor={C.blue} stopOpacity={0.3} />
             <Stop offset="1" stopColor={C.blue} stopOpacity={0} />
           </LinearGradient>
         </Defs>
@@ -112,6 +113,28 @@ export function WeightChart({
           />
         )}
         <Path d={line} stroke={C.blue} strokeWidth={2} fill="none" strokeLinejoin="round" />
+        <Rect
+          x={Math.max(left, x(points.at(-1)!) - 84)}
+          y={Math.max(0, y(points.at(-1)!) - 45)}
+          width={84}
+          height={29}
+          rx={14}
+          fill={C.bg}
+          stroke={C.border}
+          strokeWidth={1}
+        />
+        <SvgText
+          x={Math.max(left, x(points.at(-1)!) - 84) + 42}
+          y={Math.max(0, y(points.at(-1)!) - 45) + 19}
+          fill={C.text}
+          textAnchor="middle"
+          fontSize={13}
+          fontWeight="600"
+        >
+          {displayWeight(points.at(-1)!.pounds, units)} {unit}
+        </SvgText>
+        <Circle cx={x(points.at(-1)!)} cy={y(points.at(-1)!)} r={11} fill={C.blue} opacity={0.12} />
+        <Circle cx={x(points.at(-1)!)} cy={y(points.at(-1)!)} r={7} fill={C.blue} opacity={0.2} />
         {points.map((e) => (
           <Circle
             key={e.id}
