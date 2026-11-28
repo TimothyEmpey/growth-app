@@ -1,15 +1,20 @@
+import { weeklyGoalScale } from '@/domain/cardio-goals';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable } from '@/components/pressable';
 import { ActivityCalendar, CARDIO_CARD_HEIGHT } from '@/components/activity-calendar';
 import { usePreferences, useDefaultPeriod } from '@/hooks/use-preferences';
 import { distanceValue } from '@/domain/account';
 import { useColors } from '@/providers/appearance';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/services/api';
 import { duration, pace, periodStart, today } from '@/domain/journal';
 import type { ActivityFilter, Connection } from '@/domain/types';
 import {
+  NumericField,
+  useAction,
   Body,
   Button,
   Card,
@@ -23,7 +28,7 @@ import {
 } from '@/components/ui';
 import { RunHistoryRow } from '@/components/run-history-row';
 import { Dropdown } from '@/components/dropdown';
-import { useJournal } from '@/data/journal-store';
+import { useJournal, updateJournal } from '@/data/journal-store';
 import { getAppleHealthRuns } from '@/services/apple-health';
 import { getAllStravaRuns } from '@/services/connected-runs';
 import { activityLabel, filterActivities, mergeConnectedRuns, summarizeRuns } from '@/domain/runs';
@@ -45,6 +50,10 @@ export default function RunningPage() {
   const [activity, setActivity] = useState<ActivityFilter>('all');
   const { units } = usePreferences();
   const distanceUnit = units === 'metric' ? 'km' : 'mi';
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [distanceGoal, setDistanceGoal] = useState('');
+  const [timeGoal, setTimeGoal] = useState('');
+  const goalAction = useAction();
   const client = useQueryClient();
   const { journal } = useJournal();
   const params = useLocalSearchParams<{ strava?: string; error?: string }>();
@@ -64,16 +73,17 @@ export default function RunningPage() {
   }, [params.strava, client]);
   const stravaEnabled = !!connection.data?.connected;
   const healthEnabled = Platform.OS === 'ios' && journal.preferences.appleHealthConnected;
-  const yearStart = `${today().slice(0, 4)}-01-01`;
-  const queryStart = periodStart(period) < yearStart ? periodStart(period) : yearStart;
+  const now = new Date();
+  const calendarStart = today(new Date(now.getFullYear(), now.getMonth() - 5, 1));
+  const queryStart = periodStart(period) < calendarStart ? periodStart(period) : calendarStart;
   const stravaRuns = useQuery({
-    queryKey: ['connected-runs', 'strava', period, activity],
+    queryKey: ['connected-runs', 'strava', period, activity, queryStart],
     queryFn: ({ signal }) => getAllStravaRuns(queryStart, today(), activity, signal),
     enabled: stravaEnabled,
     refetchInterval: connection.data?.connected && !connection.data.complete ? 5000 : false,
   });
   const healthRuns = useQuery({
-    queryKey: ['apple-health-runs', period],
+    queryKey: ['apple-health-runs', period, queryStart],
     queryFn: () => getAppleHealthRuns(queryStart, today()),
     enabled: healthEnabled,
   });
@@ -96,6 +106,21 @@ export default function RunningPage() {
   const averageDuration = summary?.count
     ? duration(Math.round(summary.movingSeconds / summary.count))
     : '—';
+  const weeklyGoals = journal.preferences.cardioGoals;
+  const earliest = allItems.reduce(
+    (first, item) => (item.localDate < first ? item.localDate : first),
+    today(),
+  );
+  const goalScale = weeklyGoalScale(period === 'All' ? earliest : periodStart(period), today());
+  const openGoals = () => {
+    setDistanceGoal(
+      weeklyGoals?.distanceMeters
+        ? String(Number(distanceValue(weeklyGoals.distanceMeters, units).toFixed(2)))
+        : '',
+    );
+    setTimeGoal(weeklyGoals?.activeSeconds ? String(weeklyGoals.activeSeconds / 60) : '');
+    setGoalsOpen(true);
+  };
   const distanceFocused = ['run', 'walk', 'hike'].includes(activity);
   const speedFocused = ['ride', 'swim'].includes(activity);
   return (
@@ -120,9 +145,9 @@ export default function RunningPage() {
       </Row>
       <ActivityCalendar
         dates={allItems
-          .filter((item) => item.localDate >= yearStart && item.localDate <= today())
+          .filter((item) => item.localDate >= calendarStart && item.localDate <= today())
           .map((item) => item.localDate)}
-        start={yearStart}
+        start={calendarStart}
         loading={loadingRuns}
       />
       <Row style={{ alignItems: 'stretch', gap: 14 }}>
@@ -131,8 +156,14 @@ export default function RunningPage() {
             label: units === 'metric' ? 'Total kilometers' : 'Total miles',
             value: summary ? distance.toFixed(2) : connected ? '—' : '0.00',
             unit: distanceUnit,
+            target: weeklyGoals?.distanceMeters
+              ? distanceValue(weeklyGoals.distanceMeters, units) * goalScale
+              : undefined,
+            actual: summary ? distance : undefined,
           },
           {
+            target: weeklyGoals?.activeSeconds ? weeklyGoals.activeSeconds * goalScale : undefined,
+            actual: summary?.movingSeconds,
             label: 'Total active time',
             value: summary ? duration(summary.movingSeconds) : connected ? '—' : '0m',
             unit: '',
@@ -140,9 +171,15 @@ export default function RunningPage() {
         ].map((metric) => (
           <Card
             key={metric.label}
-            style={{ flex: 1, minWidth: 0, gap: 20, padding: 16, height: CARDIO_CARD_HEIGHT }}
+            style={{ flex: 1, minWidth: 0, gap: 12, padding: 16, height: CARDIO_CARD_HEIGHT }}
           >
-            <Label>{metric.label}</Label>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Set ${metric.label.toLowerCase()} goal`}
+              onPress={openGoals}
+            >
+              <Label>{metric.label}</Label>
+            </Pressable>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -157,7 +194,46 @@ export default function RunningPage() {
               {metric.value}
               <Text style={{ fontSize: 13, color: C.muted, letterSpacing: 0 }}> {metric.unit}</Text>
             </Text>
-            <View style={{ height: 3, borderRadius: 2, width: 32, backgroundColor: C.blue }} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Edit weekly cardio goals"
+              onPress={openGoals}
+              style={{ gap: 7 }}
+            >
+              <View
+                style={{
+                  height: 10,
+                  borderRadius: 4,
+                  backgroundColor: C.elevated,
+                  overflow: 'hidden',
+                }}
+              >
+                <LinearGradient
+                  colors={[`${C.blue}55`, C.blue]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{
+                    height: 10,
+                    borderRadius: 4,
+                    width: `${metric.target && metric.actual !== undefined ? Math.max(0, Math.min(100, (metric.actual / metric.target) * 100)) : 0}%`,
+                  }}
+                />
+              </View>
+              <Row style={{ justifyContent: 'space-between', gap: 4 }}>
+                <Text style={{ color: C.blue, fontSize: 9 }}>
+                  {metric.target
+                    ? metric.actual === undefined
+                      ? '—'
+                      : `${Math.round((metric.actual / metric.target) * 100)}% OF GOAL`
+                    : 'SET WEEKLY GOAL'}
+                </Text>
+                <Text numberOfLines={1} style={{ color: C.muted, fontSize: 9, flexShrink: 1 }}>
+                  {metric.target
+                    ? `GOAL · ${metric.unit ? `${Number(metric.target.toFixed(1))} ${metric.unit}` : duration(Math.round(metric.target))}`
+                    : 'EDIT'}
+                </Text>
+              </Row>
+            </Pressable>
           </Card>
         ))}
       </Row>
@@ -265,6 +341,63 @@ export default function RunningPage() {
           <Body>Last synced {new Date(connection.data.lastSync).toLocaleString()}</Body>
         )}
       </Card>
+      <Modal
+        visible={goalsOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setGoalsOpen(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: '#000b', justifyContent: 'center', padding: 24 }}>
+          <Card style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Title>Weekly cardio goals</Title>
+              <Button quiet icon="close" label="Close goals" onPress={() => setGoalsOpen(false)} />
+            </Row>
+            <Body>
+              Targets scale to the selected period. Leave a field blank to remove its goal. All uses
+              the span from your first activity to today.
+            </Body>
+            <NumericField
+              label={`Distance per week (${distanceUnit})`}
+              value={distanceGoal}
+              onChangeText={setDistanceGoal}
+              max={6000}
+              decimals={2}
+            />
+            <NumericField
+              label="Active minutes per week"
+              value={timeGoal}
+              onChangeText={setTimeGoal}
+              max={10080}
+            />
+            {goalAction.error && <Notice message={goalAction.error} />}
+            <Button
+              loading={goalAction.busy}
+              onPress={() =>
+                void goalAction.run(async () => {
+                  const meters = distanceGoal.trim()
+                    ? Number(distanceGoal) * (units === 'metric' ? 1000 : 1609.344)
+                    : undefined;
+                  const seconds = timeGoal.trim() ? Number(timeGoal) * 60 : undefined;
+                  if (
+                    (meters !== undefined &&
+                      (!Number.isFinite(meters) || meters <= 0 || meters > 10000000)) ||
+                    (seconds !== undefined &&
+                      (!Number.isFinite(seconds) || seconds <= 0 || seconds > 604800))
+                  )
+                    throw new Error('Enter a positive weekly goal or leave the field blank.');
+                  await updateJournal((j) => {
+                    j.preferences.cardioGoals = { distanceMeters: meters, activeSeconds: seconds };
+                  });
+                  setGoalsOpen(false);
+                })
+              }
+            >
+              Save goals
+            </Button>
+          </Card>
+        </View>
+      </Modal>
     </Page>
   );
 }

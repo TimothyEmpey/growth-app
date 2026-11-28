@@ -35,20 +35,20 @@ export function ActivityCalendar({
 }) {
   const C = useColors();
   const [selected, setSelected] = useState<string | null>(null);
-  const end = `${start.slice(0, 4)}-12-31`;
+  const end = today();
   const weeks = activityWeeks(start, end);
   const counts = new Map<string, number>();
   dates.forEach((date) => counts.set(date, (counts.get(date) ?? 0) + 1));
   const shades = [C.elevated, `${C.blue}45`, `${C.blue}80`, `${C.blue}bb`, C.blue];
   const [width, setWidth] = useState(280);
-  const size = Math.max(8, Math.min(8, (width - 27) / weeks.length - 3));
+  const size = Math.max(4, Math.min(8, (width - 29) / weeks.length - 3));
   const pitch = size + 3;
   const selectedCount = selected ? (counts.get(selected) ?? 0) : 0;
   return (
     <Card style={{ height: CARDIO_CARD_HEIGHT, padding: 14, gap: 8 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Text style={{ color: C.text, fontSize: 13, fontWeight: '500' }}>
-          Activity · {start.slice(0, 4)}
+          Activity · Last 6 months
         </Text>
         <Text numberOfLines={1} style={{ color: C.muted, fontSize: 10, flexShrink: 1 }}>
           {loading

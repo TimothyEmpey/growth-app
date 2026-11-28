@@ -10,6 +10,7 @@ export type Preferences = {
   startPage: '/' | '/maxes' | '/running' | '/diet' | '/account';
   appleHealthConnected: boolean;
   communityFoodsEnabled: boolean;
+  cardioGoals?: { distanceMeters?: number; activeSeconds?: number };
   weightGoal?: { pounds: number; startPounds: number };
 };
 export type Profile = {
@@ -51,6 +52,20 @@ export function normalizePreferences(value: Partial<Preferences> = {}): Preferen
       : '/',
     appleHealthConnected: value.appleHealthConnected === true,
     communityFoodsEnabled: value.communityFoodsEnabled !== false,
+    ...(value.cardioGoals
+      ? {
+          cardioGoals: Object.fromEntries(
+            Object.entries(value.cardioGoals).filter(
+              ([key, n]) =>
+                ['distanceMeters', 'activeSeconds'].includes(key) &&
+                typeof n === 'number' &&
+                Number.isFinite(n) &&
+                n > 0 &&
+                n <= (key === 'distanceMeters' ? 10000000 : 604800),
+            ),
+          ),
+        }
+      : {}),
     ...(value.weightGoal &&
     Number.isFinite(value.weightGoal.pounds) &&
     value.weightGoal.pounds > 0 &&
