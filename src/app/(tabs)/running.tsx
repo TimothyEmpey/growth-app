@@ -1,3 +1,4 @@
+import { ActivityCalendar } from '@/components/activity-calendar';
 import { usePreferences, useDefaultPeriod } from '@/hooks/use-preferences';
 import { distanceValue } from '@/domain/account';
 import { useColors } from '@/providers/appearance';
@@ -112,87 +113,63 @@ export default function RunningPage() {
           <PeriodControl value={period} onChange={setPeriod} />
         </Row>
       </Row>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+      <ActivityCalendar
+        key={period}
+        dates={items.map((item) => item.localDate)}
+        start={periodStart(period)}
+        loading={loadingRuns}
+      />
+      <Row style={{ alignItems: 'stretch', gap: 14 }}>
         {[
           {
-            label: `Total ${activityNoun}`,
-            value: summary?.count ?? (connected ? '—' : 0),
-            unit: activityNoun,
-            color: C.blue,
-            accent: C.blue,
+            label: units === 'metric' ? 'Total kilometers' : 'Total miles',
+            value: summary ? distance.toFixed(2) : connected ? '—' : '0.00',
+            unit: distanceUnit,
           },
-          activity === 'all' || (!distanceFocused && !speedFocused)
-            ? {
-                label: 'Total active time',
-                value: summary ? duration(summary.movingSeconds) : connected ? '—' : '0m',
-                unit: '',
-                color: C.green,
-                accent: C.green,
-              }
-            : {
-                label: units === 'metric' ? 'Total kilometers' : 'Total miles',
-                value: summary ? distance.toFixed(2) : connected ? '—' : '0.00',
-                unit: distanceUnit,
-                color: C.green,
-                accent: C.green,
-              },
-          distanceFocused
-            ? {
-                label: units === 'metric' ? 'Average kilometer pace' : 'Average mile pace',
-                value: averagePace,
-                unit: `/ ${distanceUnit}`,
-                color: averagePace === '—' ? C.text : C.purple,
-                accent: C.purple,
-              }
-            : speedFocused
-              ? {
-                  label: 'Average speed',
-                  value: averageSpeed,
-                  unit: `${distanceUnit}/h`,
-                  color: averageSpeed === '—' ? C.text : C.purple,
-                  accent: C.purple,
-                }
-              : activity === 'all'
-                ? {
-                    label: units === 'metric' ? 'Total kilometers' : 'Total miles',
-                    value: summary ? distance.toFixed(2) : connected ? '—' : '0.00',
-                    unit: distanceUnit,
-                    color: C.purple,
-                    accent: C.purple,
-                  }
-                : {
-                    label: 'Average duration',
-                    value: averageDuration,
-                    unit: '',
-                    color: averageDuration === '—' ? C.text : C.purple,
-                    accent: C.purple,
-                  },
+          {
+            label: 'Total active time',
+            value: summary ? duration(summary.movingSeconds) : connected ? '—' : '0m',
+            unit: '',
+          },
         ].map((metric) => (
-          <Card key={metric.label} style={{ flex: 1, minWidth: 170, gap: 23 }}>
+          <Card key={metric.label} style={{ flex: 1, minWidth: 0, gap: 20, padding: 16 }}>
             <Label>{metric.label}</Label>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{
-                color: metric.color,
-                fontSize: 36,
+                color: C.text,
+                fontSize: 32,
                 fontWeight: '400',
                 fontVariant: ['tabular-nums'],
                 letterSpacing: -1,
               }}
             >
               {metric.value}
-              {metric.unit ? (
-                <Text style={{ fontSize: 14, color: C.muted, letterSpacing: 0 }}>
-                  {' '}
-                  {metric.unit}
-                </Text>
-              ) : null}
+              <Text style={{ fontSize: 13, color: C.muted, letterSpacing: 0 }}> {metric.unit}</Text>
             </Text>
-            <View
-              style={{ height: 3, borderRadius: 2, width: 32, backgroundColor: metric.accent }}
-            />
+            <View style={{ height: 3, borderRadius: 2, width: 32, backgroundColor: C.blue }} />
           </Card>
         ))}
-      </View>
+      </Row>
+      {(distanceFocused || speedFocused || activity !== 'all') && (
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Body>
+            {distanceFocused
+              ? `Average ${units === 'metric' ? 'kilometer' : 'mile'} pace`
+              : speedFocused
+                ? 'Average speed'
+                : 'Average duration'}
+          </Body>
+          <Text style={{ color: C.text, fontSize: 16 }}>
+            {distanceFocused
+              ? `${averagePace} / ${distanceUnit}`
+              : speedFocused
+                ? `${averageSpeed} ${distanceUnit}/h`
+                : averageDuration}
+          </Text>
+        </Row>
+      )}
       {connection.data?.connected && !connection.data.complete && (
         <Card>
           <Row>

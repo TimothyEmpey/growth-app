@@ -1,5 +1,6 @@
 import { weightProgress } from '@/domain/weight-progress';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Path, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 import { Pressable } from '@/components/pressable';
 import { usePreferences, useDefaultPeriod } from '@/hooks/use-preferences';
 import { displayWeight, weightToPounds } from '@/domain/account';
@@ -124,13 +125,11 @@ export default function WeightPage() {
                 overflow: 'hidden',
               }}
             >
-              <View
-                style={{
-                  width: `${progress * 100}%`,
-                  height: 9,
-                  backgroundColor: C.blue,
-                  borderRadius: 8,
-                }}
+              <LinearGradient
+                colors={[`${C.blue}55`, C.blue]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={{ width: `${progress * 100}%`, height: 9, borderRadius: 8 }}
               />
             </View>
           </Pressable>
@@ -163,12 +162,19 @@ export default function WeightPage() {
               height={100}
               style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}
             >
+              <Defs>
+                <SvgGradient id="goal-ring-hue" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor={C.blue} stopOpacity={0.33} />
+                  <Stop offset="0.55" stopColor={C.blue} stopOpacity={0.7} />
+                  <Stop offset="1" stopColor={C.blue} stopOpacity={1} />
+                </SvgGradient>
+              </Defs>
               <Circle cx={50} cy={50} r={42} stroke={C.elevated} strokeWidth={9} fill="none" />
               <Circle
                 cx={50}
                 cy={50}
                 r={42}
-                stroke={C.blue}
+                stroke="url(#goal-ring-hue)"
                 strokeWidth={9}
                 fill="none"
                 strokeLinecap="round"
