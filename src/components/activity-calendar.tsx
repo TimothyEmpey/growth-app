@@ -1,8 +1,28 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { parseDate, today } from '@/domain/journal';
 import { useColors } from '@/providers/appearance';
-import { Body, Button, Card, Row, Title } from './ui';
+import { Card, Row } from './ui';
+import { Pressable } from './pressable';
+
+export const CARDIO_CARD_HEIGHT = 164;
+
+// Sunday-first week columns, using calendar arithmetic so DST never shifts a square.
+export function activityWeeks(start: string, end: string) {
+  const cursor = parseDate(start);
+  cursor.setDate(cursor.getDate() - cursor.getDay());
+  const weeks: { date: string; inRange: boolean }[][] = [];
+  while (today(cursor) <= end) {
+    const week = [];
+    for (let day = 0; day < 7; day++) {
+      const date = today(cursor);
+      week.push({ date, inRange: date >= start && date <= end });
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    weeks.push(week);
+  }
+  return weeks;
+}
 
 export function ActivityCalendar({
   dates,
@@ -14,97 +34,97 @@ export function ActivityCalendar({
   loading: boolean;
 }) {
   const C = useColors();
-  const [month, setMonth] = useState(today().slice(0, 7));
-  const first = parseDate(`${month}-01`);
-  const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const active = new Set(dates);
-  const move = (offset: number) =>
-    setMonth(today(new Date(first.getFullYear(), first.getMonth() + offset, 1)).slice(0, 7));
-  const markedDays = [...active].filter((date) => date.startsWith(month)).length;
+  const [selected, setSelected] = useState<string | null>(null);
+  const end = today();
+  // All-history grids retain every week; horizontal scrolling keeps the card height fixed.
+  const first = start < '1900-01-01' ? ([...dates].sort()[0] ?? end) : start;
+  const weeks = activityWeeks(first, end);
+  const counts = new Map<string, number>();
+  dates.forEach((date) => counts.set(date, (counts.get(date) ?? 0) + 1));
+  const shades = [C.elevated, `${C.blue}45`, `${C.blue}80`, `${C.blue}bb`, C.blue];
+  const [width, setWidth] = useState(280);
+  const size = Math.max(8, Math.min(8, (width - 27) / weeks.length - 3));
+  const pitch = size + 3;
+  const selectedCount = selected ? (counts.get(selected) ?? 0) : 0;
   return (
-    <Card style={{ gap: 20 }}>
+    <Card style={{ height: CARDIO_CARD_HEIGHT, padding: 14, gap: 8 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <View style={{ flex: 1, gap: 5 }}>
-          <Title size={20}>Activity calendar</Title>
-          <Body>
-            {loading
-              ? 'Loading activities…'
-              : `${markedDays} active ${markedDays === 1 ? 'day' : 'days'} this month`}
-          </Body>
-        </View>
-        <Button
-          quiet
-          icon="left"
-          label="Previous month"
-          disabled={month <= start.slice(0, 7)}
-          onPress={() => move(-1)}
-        />
-        <Button
-          quiet
-          icon="right"
-          label="Next month"
-          disabled={month >= today().slice(0, 7)}
-          onPress={() => move(1)}
-        />
-      </Row>
-      <Text style={{ color: C.text, fontSize: 16, fontWeight: '500' }}>
-        {first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
-        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
-          <View
-            key={`heading-${index}`}
-            style={{ width: '14.285714%', alignItems: 'center', paddingBottom: 8 }}
-          >
-            <Text style={{ color: C.muted, fontSize: 12 }}>{day}</Text>
-          </View>
-        ))}
-        {Array.from({ length: first.getDay() + count }, (_, index) => {
-          const day = index - first.getDay() + 1;
-          const date = `${month}-${String(day).padStart(2, '0')}`;
-          const inRange = day > 0 && date >= start && date <= today();
-          const marked = inRange && active.has(date);
-          return (
-            <View
-              key={index}
-              style={{ width: '14.285714%', alignItems: 'center', paddingVertical: 3 }}
-            >
-              {day > 0 && (
-                <View
-                  accessible
-                  accessibilityLabel={`${date}${!inRange ? ', outside selected period' : marked ? ', activity recorded' : ', no recorded activity'}`}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 17,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: marked ? C.blue : 'transparent',
-                    borderWidth: date === today() ? 0.5 : 0,
-                    borderColor: C.muted,
-                    opacity: inRange ? 1 : 0.25,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: marked ? C.bg : C.text,
-                      fontSize: 14,
-                      fontWeight: marked ? '600' : '400',
-                    }}
-                  >
-                    {day}
-                  </Text>
-                </View>
-              )}
-            </View>
-          );
-        })}
-      </View>
-      <Row style={{ gap: 8 }}>
-        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.blue }} />
-        <Text style={{ color: C.muted, fontSize: 12 }}>
-          Recorded activity · selected type and period
+        <Text style={{ color: C.text, fontSize: 13, fontWeight: '500' }}>Activity</Text>
+        <Text numberOfLines={1} style={{ color: C.muted, fontSize: 10, flexShrink: 1 }}>
+          {loading
+            ? 'Loading…'
+            : selected
+              ? `${selected} · ${selectedCount} ${selectedCount === 1 ? 'activity' : 'activities'}`
+              : `${counts.size} active days`}
         </Text>
+      </Row>
+      <View
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        style={{ flex: 1, flexDirection: 'row', gap: 6 }}
+      >
+        <View style={{ width: 21, paddingTop: 14, gap: 0 }}>
+          {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((day, index) => (
+            <Text
+              key={index}
+              style={{ height: pitch, color: C.muted, fontSize: 8, lineHeight: pitch }}
+            >
+              {day}
+            </Text>
+          ))}
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingRight: 2 }}
+        >
+          {weeks.map((week, index) => {
+            const date = parseDate(
+              week.find((day) => day.date.endsWith('-01'))?.date ?? week[0].date,
+            );
+            const monthLabel = index === 0 || week.some((d) => d.date.endsWith('-01'));
+            return (
+              <View key={week[0].date} style={{ width: pitch }}>
+                <Text style={{ height: 14, width: 36, color: C.muted, fontSize: 8 }}>
+                  {monthLabel ? date.toLocaleDateString(undefined, { month: 'short' }) : ''}
+                </Text>
+                {week.map((day) => {
+                  const count = counts.get(day.date) ?? 0;
+                  return (
+                    <Pressable
+                      key={day.date}
+                      disabled={!day.inRange || loading}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${day.date}: ${count} activities`}
+                      onPress={() => setSelected(day.date)}
+                      style={{
+                        width: size,
+                        height: size,
+                        marginBottom: 3,
+                        borderRadius: 2,
+                        backgroundColor: day.inRange ? shades[Math.min(4, count)] : 'transparent',
+                        borderWidth: selected === day.date ? 1 : 0,
+                        borderColor: C.text,
+                      }}
+                    />
+                  );
+                })}
+              </View>
+            );
+          })}
+        </ScrollView>
+      </View>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Text style={{ color: C.muted, fontSize: 9 }}>Activities per day</Text>
+        <Row style={{ gap: 4 }}>
+          <Text style={{ color: C.muted, fontSize: 9 }}>Less</Text>
+          {shades.map((color) => (
+            <View
+              key={color}
+              style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: color }}
+            />
+          ))}
+          <Text style={{ color: C.muted, fontSize: 9 }}>More</Text>
+        </Row>
       </Row>
     </Card>
   );

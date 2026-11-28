@@ -1,4 +1,4 @@
-import { ActivityCalendar } from '@/components/activity-calendar';
+import { ActivityCalendar, CARDIO_CARD_HEIGHT } from '@/components/activity-calendar';
 import { usePreferences, useDefaultPeriod } from '@/hooks/use-preferences';
 import { distanceValue } from '@/domain/account';
 import { useColors } from '@/providers/appearance';
@@ -132,7 +132,10 @@ export default function RunningPage() {
             unit: '',
           },
         ].map((metric) => (
-          <Card key={metric.label} style={{ flex: 1, minWidth: 0, gap: 20, padding: 16 }}>
+          <Card
+            key={metric.label}
+            style={{ flex: 1, minWidth: 0, gap: 20, padding: 16, height: CARDIO_CARD_HEIGHT }}
+          >
             <Label>{metric.label}</Label>
             <Text
               numberOfLines={1}
